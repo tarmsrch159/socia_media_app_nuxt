@@ -83,7 +83,7 @@
                                     Followings </span>
 
                                 <span class="text-slate-500 font-bold text-sm">{{ followStore.followers?.length || 0
-                                }} Followers</span>
+                                    }} Followers</span>
                                 <Button variant="secondary" size="md" @click="openFollowers"
                                     class="!rounded-xl shadow-sm mx-2 flex items-center gap-2">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -144,7 +144,7 @@
             <!-- Main Content Grid -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
                 <!-- Sidebar Column -->
-                <div class="md:col-span-4 space-y-6">
+                <div v-if="activeTab === 'Posts'" class="md:col-span-4 space-y-6">
                     <!-- Intro Card -->
                     <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
                         <h2 class="text-xl font-extrabold text-slate-900 mb-4">Intro</h2>
@@ -155,8 +155,9 @@
                             <Button v-if="isOwner" @click="openBioEditor" variant="secondary" block size="sm"
                                 class="!rounded-xl">Edit
                                 Bio</Button>
+                            <!-- Edit Details -->
 
-                            <ul class="space-y-4 pt-2">
+                            <!-- <ul class="space-y-4 pt-2">
                                 <li class="flex items-center gap-3 text-slate-600">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-slate-400">
@@ -175,9 +176,11 @@
                                     <span class="text-sm">Studied at <span class="font-bold text-slate-900">Tech
                                             University</span></span>
                                 </li>
-                            </ul>
+                            </ul> -->
 
-                            <Button variant="secondary" block size="sm" class="!rounded-xl">Edit Details</Button>
+                            <!-- <Button variant="secondary" block size="sm" class="!rounded-xl">Edit Details</Button> -->
+
+                            <!-- Edit Details -->
                         </div>
                     </div>
 
@@ -185,13 +188,14 @@
                     <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
                         <div class="flex justify-between items-center mb-4">
                             <h2 class="text-xl font-extrabold text-slate-900">Photos</h2>
-                            <button
+                            <button @click="activeTab = 'Photos'"
                                 class="text-indigo-600 hover:text-indigo-700 transition-colors text-sm font-bold">See
                                 All</button>
                         </div>
                         <div class="grid grid-cols-3 gap-2 rounded-xl overflow-hidden">
-                            <div v-for="n in 9" :key="n" class="aspect-square bg-slate-100">
-                                <img :src="`https://picsum.photos/400/400?random=${n + 50}`"
+                            <div v-for="postImage in profileUser?.posts" :key="postImage.id"
+                                class="aspect-square bg-slate-100">
+                                <img :src="postImage.full_image_path"
                                     class="w-full h-full object-cover hover:opacity-90 transition-opacity cursor-pointer shadow-inner" />
                             </div>
                         </div>
@@ -199,49 +203,12 @@
                 </div>
 
                 <!-- Feed Column -->
-                <div class="md:col-span-8 space-y-6">
-                    <!-- Create Post Mockup -->
-                    <!-- <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
-                        <div class="flex gap-4 items-center">
-                            <Avatar :src="profileUser?.avatar_image" size="md" />
-                            <button
-                                class="flex-1 text-left bg-slate-50 hover:bg-slate-100 px-5 py-3 rounded-2xl text-slate-500 font-medium transition-colors border border-slate-100">
-                                What's on your mind, {{ profileUser?.name?.split(' ')[0] }}?
-                            </button>
-                        </div>
-                        <div class="h-px bg-slate-100 my-4"></div>
-                        <div class="flex justify-between px-2">
-                            <button
-                                class="flex items-center gap-2 hover:bg-slate-50 px-4 py-2 rounded-xl transition-colors text-slate-600 font-bold text-sm">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                                    stroke="currentColor" class="w-5 h-5 text-rose-500">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15a2.25 2.25 0 002.25-2.25V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-                                </svg>
-                                Photos
-                            </button>
-                            <button
-                                class="flex items-center gap-2 hover:bg-slate-50 px-4 py-2 rounded-xl transition-colors text-slate-600 font-bold text-sm">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                                    stroke="currentColor" class="w-5 h-5 text-blue-500">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                                </svg>
-                                People
-                            </button>
-                            <button
-                                class="flex items-center gap-2 hover:bg-slate-50 px-4 py-2 rounded-xl transition-colors text-slate-600 font-bold text-sm">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                                    stroke="currentColor" class="w-5 h-5 text-amber-500">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z" />
-                                </svg>
-                                Feeling
-                            </button>
-                        </div>
-                    </div> -->
-                    <!-- Create Post Mockup -->
-                    <div class="bg-white border border-slate-100 rounded-xl p-4 mb-6 flex gap-4 shadow-sm">
+                <div :class="activeTab === 'Posts'
+                    ? 'md:col-span-8'
+                    : 'md:col-span-12'" class="space-y-6">
+                   
+                    <div v-if="showCreatePost"
+                        class="bg-white border border-slate-100 rounded-xl p-4 mb-6 flex gap-4 shadow-sm">
                         <Avatar :src="authStore.user.avatar || 'https://i.pravatar.cc/150'" />
                         <div class="flex-1">
                             <input v-model="contentPost" type="text" placeholder="What's on your mind?"
@@ -308,13 +275,44 @@
                         </div>
 
                         <div v-else>
-
-                            <!-- Post List -->
-                            <PostList v-for="post in profileUser?.posts" :key="post.id" :post="post" />
-                            <div v-if="!profileUser?.posts?.length"
-                                class="text-center py-10 text-slate-400 font-medium">
-                                No posts yet.
+                            <div v-if="activeTab === 'Posts'">
+                                <!-- Post List -->
+                                <PostList v-for="post in profileUser?.posts" :key="post.id" :post="post" />
+                                <div v-if="!profileUser?.posts?.length"
+                                    class="text-center py-10 text-slate-400 font-medium">
+                                    No posts yet.
+                                </div>
                             </div>
+                            <div v-else-if="activeTab === 'Photos'">
+                                <div class="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
+
+                                    <h2 class="text-xl font-extrabold text-slate-900 mb-4">
+                                        Photos
+                                    </h2>
+
+                                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                        <div v-for="postPhotos in photoPosts" :key="postPhotos.id"
+                                            class="relative aspect-square bg-slate-100 overflow-hidden rounded-lg cursor-pointer group">
+
+                                            <img :src="postPhotos.full_image_path" class="w-full h-full object-cover
+                           transition-transform duration-300
+                           group-hover:scale-105
+                           group-hover:opacity-90" />
+
+                                            <!-- Hover Overlay -->
+                                            <div class="absolute inset-0 bg-black/0
+                           group-hover:bg-black/20
+                           transition-colors">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div v-if="!photoPosts.length" class="text-center py-10 text-slate-400 font-medium">
+                                        No photos yet.
+                                    </div>
+                                </div>
+                            </div>
+
 
                         </div>
                     </div>
@@ -569,6 +567,17 @@ const openFollowings = () => {
     isFollowModalOpen.value = true
 }
 
+const showSidebar = ref(false)
+const showCreatePost = ref(false)
+
+const photoPosts = computed(() => {
+    if (!profileUser.value?.posts) return []
+
+    return profileUser.value.posts.filter(
+        (post: any) => post.full_image_path
+    )
+})
+
 /**
  * =========================================================
  * Action: Submit Post
@@ -661,7 +670,7 @@ const fetchProfileUser = async () => {
             `${BASE_URL}/api/users/${name.value}`,
             headersConfig(authStore.access_token)
         )
-
+        console.log('profileUser', res.data.user)
         profileUser.value = res.data.user
     } catch (error) {
         console.error(error)
@@ -689,7 +698,8 @@ const profileImage = ref(
  * =========================================================
  */
 const activeTab = ref('Posts')
-const tabs = ['Posts', 'About', 'Friends', 'Photos', 'Videos', 'More']
+const tabs = ['Posts', 'Photos',]
+// const tabs = ['Posts', 'About', 'Friends', 'Photos', 'Videos', 'More']
 
 /**
  * =========================================================
@@ -748,6 +758,11 @@ const saveBio = async () => {
             ...authStore.user,
             bio: response.data.user.bio,
         })
+
+        // ✅ update profile page ทันที
+        if (profileUser.value) {
+            profileUser.value.bio = response.data.user.bio
+        }
 
         toastStore.add({
             message: 'Bio updated successfully',
@@ -933,6 +948,7 @@ onMounted(() => {
     fetchProfileUser()
     followStore.fetchFollowings()
     followStore.fetchFollowers()
+
 })
 
 // reload profile เมื่อเปลี่ยน username ใน URL

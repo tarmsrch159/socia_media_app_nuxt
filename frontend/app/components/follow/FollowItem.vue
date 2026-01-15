@@ -27,13 +27,13 @@
             แสดงปุ่มเฉพาะกรณีที่:
             - user คนนี้ไม่ใช่เจ้าของ account ที่ login อยู่
         -->
-        <Button v-if="!isOwner" size="sm" @click="toggleFollow" :disabled="followStore.loading"
+        <button v-if="!isOwner" @click="toggleFollow" :disabled="followStore.loading"
             class="text-xs font-bold px-3 py-1.5 rounded-full transition" :class="isFollowing
                 ? 'bg-slate-200 text-slate-700'
-                : 'bg-slate-900 text-white'
-                ">
+                : 'bg-slate-900 text-white'">
             {{ isFollowing ? 'Following' : 'Follow' }}
-        </Button>
+        </button>
+
 
     </div>
 </template>
