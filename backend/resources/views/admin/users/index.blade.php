@@ -71,6 +71,8 @@ User
                                                     
                                                     <i class="fas fa-trash"></i>
 
+
+                                                    
                                                 </a>
 
                                                 <form id="{{ $user->id }}"
