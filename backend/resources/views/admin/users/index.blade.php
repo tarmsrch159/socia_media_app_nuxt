@@ -67,7 +67,10 @@ User
                                                 <a href="javascript:void(0);"
                                                     onclick="deleteItem('{{ $user->id }}')"
                                                     class="text-muted text-decoration-none">
+
+                                                    
                                                     <i class="fas fa-trash"></i>
+
                                                 </a>
 
                                                 <form id="{{ $user->id }}"
