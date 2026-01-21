@@ -1,5 +1,6 @@
 <template>
   <div class="min-h-screen bg-slate-50/50">
+    <AppLoading :visible="feedStore.isFeedLoading" fullscreen text="กำลังโหลดข้อมูล..." />
     <NavBar />
 
     <main class="max-w-6xl mx-auto px-4 pt-6 pb-20">
@@ -51,14 +52,7 @@
                     </label>
 
                   </button>
-                  <button class="flex items-center gap-1.5 hover:text-slate-900 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                      stroke="currentColor" class="w-5 h-5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z" />
-                    </svg>
-                    <span class="text-xs font-bold">Activity</span>
-                  </button>
+
                 </div>
                 <Button @click="submitPost" class="!py-1.5 !px-5">Post</Button>
               </div>
@@ -76,26 +70,13 @@
         </div>
 
         <!-- Right Side - Trending/Suggestions -->
-        <div class="hidden lg:block lg:col-span-3 space-y-6">
+        <div v-if="authStore.isLoggedIn && usersStore.users" class="hidden lg:block lg:col-span-3 space-y-6">
           <div class="sticky top-24">
-            <div class="bg-white border border-slate-100 rounded-xl p-5 mb-6">
-              <h3 class="font-bold text-slate-900 mb-4 text-[15px]">Trending Topics</h3>
-              <div class="space-y-4">
-                <div v-for="i in 3" :key="i" class="flex items-center justify-between group cursor-pointer">
-                  <div>
-                    <p class="text-xs text-slate-500 mb-0.5">Design · Trending</p>
-                    <p class="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                      #MinimalistUI</p>
-                  </div>
-                  <span class="px-2 py-1 bg-slate-50 text-slate-500 rounded text-xs font-bold">2.4k</span>
-                </div>
-              </div>
-              <Button variant="ghost" block class="mt-4 !text-indigo-600 !text-xs">Show more</Button>
-            </div>
+
 
             <div class="bg-white border border-slate-100 rounded-xl p-5">
               <h3 class="font-bold text-slate-900 mb-4 text-[15px]">Who to follow</h3>
-              <div v-if="usersStore.users" class="space-y-4">
+              <div class="space-y-4">
                 <div v-for="users in usersStore.users" :key="users.id" class="flex items-center gap-3">
                   <div class="w-10 h-10 rounded-full bg-slate-200">
                     <Avatar :src="users.avatar_image" />
@@ -109,7 +90,8 @@
                     : followStore.follow(users.id)" :disabled="followStore.loading"
                     class="text-xs font-bold px-3 py-1.5 rounded-full transition" :class="followStore.isFollowing(users.id)
                       ? 'bg-slate-200 text-slate-700'
-                      : 'bg-slate-900 text-white'">{{ followStore.isFollowing(users.id) ? 'Following' : 'Follow' }} </button>
+                      : 'bg-slate-900 text-white'">{{ followStore.isFollowing(users.id) ? 'Following' : 'Follow' }}
+                  </button>
                 </div>
 
               </div>
@@ -167,6 +149,7 @@ import { ref, computed, onMounted } from 'vue'
  */
 import axios from 'axios'
 import { BASE_URL, headersConfig } from '~/config/apiConfig'
+import AppLoading from '~/components/ui/AppLoading.vue'
 
 /**
  * =========================================================

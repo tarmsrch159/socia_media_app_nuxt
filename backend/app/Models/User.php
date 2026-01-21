@@ -62,7 +62,7 @@ class User extends Authenticatable
     public function getCoverPhotoUrlAttribute()
     {
         return $this->cover_photo
-            ? asset('storage/' . $this->cover_photo) : null;
+            ? asset($this->cover_photo) : null;
     }
 
     public function posts(): HasMany
@@ -72,8 +72,9 @@ class User extends Authenticatable
 
     public function getAvatarImageAttribute()
     {
-        return $this->avatar ? asset('storage/' . $this->avatar) : null;
+        return $this->avatar ? asset($this->avatar) : "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_1280.png";
     }
+
 
     public function comments()
     {

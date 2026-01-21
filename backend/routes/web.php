@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\UserController;
 
 Route::get('/', [AuthController::class, 'login'])->name('admin.login');
 Route::post('admin/auth', [AuthController::class, 'auth'])->name('admin.auth');
@@ -23,6 +24,13 @@ Route::prefix('admin')->middleware('auth:admin')->group(function () {
             'edit' => 'admin.posts.edit',
             'update' => 'admin.posts.update',
             'destroy' => 'admin.posts.destroy',
+        ]
+    ]);
+
+    Route::resource('users', UserController::class, [
+        "names" => [
+            'index' => 'admin.users.index',
+            'destroy' => 'admin.users.destroy',
         ]
     ]);
 });

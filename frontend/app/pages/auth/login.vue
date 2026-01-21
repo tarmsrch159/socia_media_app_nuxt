@@ -1,5 +1,6 @@
 <template>
     <div class="min-h-screen bg-slate-50/50 flex items-center justify-center p-4">
+    <AppLoading :visible="authStore.isLoading" fullscreen text="กำลังเข้าสู่ระบบ..." />
         <div class="max-w-md w-full">
             <!-- Logo / Header -->
             <div class="text-center mb-8">
@@ -74,6 +75,7 @@ import { BASE_URL } from '~/config/apiConfig'
  */
 import { useAuthStore } from '~/stores/useAuthStore'
 import { useToastStore } from '~/stores/useToastStore'
+import AppLoading from '~/components/ui/AppLoading.vue'
 
 /**
  * =========================================================

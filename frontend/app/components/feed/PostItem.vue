@@ -3,9 +3,13 @@
         <!-- Header -->
         <div class="p-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <Avatar :src="post.user.avatar_image" />
+                <NuxtLink :to="`/profile/${post.user.name}`">
+                    <Avatar :src="post.user.avatar_image" />
+                </NuxtLink>
                 <div>
-                    <h3 class="font-bold text-slate-900 text-[15px] leading-tight">{{ post.user.name }}</h3>
+                    <NuxtLink :to="`/profile/${post.user.name}`">
+                        <h3 class="font-bold text-slate-900 text-[15px] leading-tight">{{ post.user.name }}</h3>
+                    </NuxtLink>
                     <NuxtLink :to="`/post/${post.id}`" class="text-slate-500 text-sm hover:underline">
                         <p class="text-slate-500 text-sm">
                             {{ post.created_time }}
@@ -363,11 +367,11 @@ const removeImage = () => {
 }
 
 const submitEditPost = async () => {
-   
+
     try {
         const formData = new FormData()
         formData.append('content', editContent.value)
-        if(selectedImage.value){
+        if (selectedImage.value) {
             formData.append('imagePost_url', selectedImage.value)
         }
         await axios.put(

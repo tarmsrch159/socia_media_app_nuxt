@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use App\Http\Requests\StoreUserRequest;
 use Illuminate\Support\Facades\Storage;
+use App\Services\SupabaseStorageService;
 
 class PostController extends Controller
 {
@@ -61,7 +62,7 @@ class PostController extends Controller
 
 
 
-    public function store(Request $request)
+    public function store(Request $request, SupabaseStorageService $storage)
     {
         // 1. Validation
         $request->validate([
@@ -79,10 +80,12 @@ class PostController extends Controller
         // 2. จัดการรูปภาพ (ถ้ามี)
         if ($request->hasFile('imagePost_url')) {
             // เก็บไฟล์ใน storage/app/public/posts และคืนค่า path
-            $file = $request->file('imagePost_url');
-            $image_name = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('posts', $image_name, 'public');
-            $path = 'storage/posts/' . $image_name;
+            $path = $storage->upload(
+                $request->file('imagePost_url'),
+                'posts',
+                'postImage'
+            );
+
             $data['image_url'] = $path;
         }
 
@@ -115,7 +118,7 @@ class PostController extends Controller
         return PostResource::collection($posts);
     }
 
-    public function update(Request $request, Post $post)
+    public function update(Request $request, Post $post, SupabaseStorageService $storage)
     {
 
         $request->validate([
@@ -128,13 +131,18 @@ class PostController extends Controller
         if ($request->hasFile('imagePost_url')) {
 
             if ($post->image_url) {
-                $this->removeProductImageFromStorage($post->image_url);
+                $storage->delete($request->imagePost_url);
             }
 
-            $post->image_url = $this->saveImage(
-                $request->file('imagePost_url')
+             // upload รูปใหม่ไป Supabase
+            $postImageUrl = $storage->upload(
+                $request->file('imagePost_url'),
+                'posts',
+                'postImage'
             );
-        }else{
+
+            $post->image_url = $postImageUrl;
+        } else {
             $post->image_url = null;
         }
 

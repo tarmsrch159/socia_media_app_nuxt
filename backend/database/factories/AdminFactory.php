@@ -19,8 +19,8 @@ class AdminFactory extends Factory
      public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'name' => "admin",
+            'email' => "admin@email.com",
             'password' => Hash::make('123456'), // รหัสผ่านเริ่มต้นคือ 123456
             'role' => fake()->randomElement(['super_admin', 'moderator', 'editor']),
             'remember_token' => Str::random(10),

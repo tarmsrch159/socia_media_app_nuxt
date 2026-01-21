@@ -26,16 +26,12 @@
                  </li>
 
                  <li class="nav-item">
-                     <a href="#" class="nav-link text-dark">
-                         Orders
+                     <a href="{{ route('admin.users.index') }}" class=" @if(request()->routeIs('admin.users.index')) nav-link active bg-dark @else nav-link text-dark @endif">
+                         Users
                      </a>
                  </li>
 
-                 <li class="nav-item">
-                     <a href="#" class="nav-link text-dark">
-                         Products
-                     </a>
-                 </li>
+
              </ul>
 
              <hr class="my-3">

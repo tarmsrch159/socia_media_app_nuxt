@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\AuthUserRequest;
 use App\Http\Requests\StoreUserRequest;
+use App\Services\SupabaseStorageService;
 
 class UserController extends Controller
 {
@@ -63,7 +64,7 @@ class UserController extends Controller
     }
 
 
-    public function updateProfile(Request $request)
+    public function updateProfile(Request $request, SupabaseStorageService $storage)
     {
         $user = $request->user();
 
@@ -77,23 +78,40 @@ class UserController extends Controller
         // 2️⃣ ถ้ามีอัปโหลด avatar ใหม่
         if ($request->hasFile('avatar')) {
             // ลบรูปเก่า (ถ้ามี)
-            if ($user->avatar) {
-                $this->removeProductImageFromStorage($user->avatar);
+            if ($request->user()->avatar) {
+                $storage->delete($request->user()->avatar);
             }
 
+
+            // upload รูปใหม่ไป Supabase
+            $imageUrl = $storage->upload(
+                $request->file('avatar'),
+                'users',
+                'profileImage'
+            );
+
             // บันทึกรูปใหม่
-            $data['avatar'] = $this->saveImage($request->file('avatar'));
+            $data['avatar'] = $imageUrl;
         }
 
         // 3 ถ้ามีอัปโหลด cover photo ใหม่
         if ($request->hasFile('cover_photo')) {
             // ลบรูปเก่า (ถ้ามี)
-            if ($user->cover_photo) {
-                $this->removeProductImageFromStorage($user->cover_photo);
+            if ($request->user()->cover_photo) {
+                
+                $storage->delete($request->user()->cover_photo);
             }
 
+
+            // upload รูปใหม่ไป Supabase
+            $coverImageUrl = $storage->upload(
+                $request->file('cover_photo'),
+                'users',
+                'coverImage'
+            );
+
             // บันทึกรูปใหม่
-            $data['cover_photo'] = $this->saveImage($request->file('cover_photo'));
+            $data['cover_photo'] = $coverImageUrl;
         }
 
 
@@ -175,7 +193,7 @@ class UserController extends Controller
                 },
                 'followings:id,name,username,avatar',
                 'followers:id,name,username,avatar',
-                
+
             ])
             ->firstOrFail();
 

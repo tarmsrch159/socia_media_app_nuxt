@@ -1,7 +1,9 @@
 <template>
     <div class="min-h-screen bg-slate-50/50">
         <NavBar />
-
+        <AppLoading :visible="isLoadingProfile" fullscreen text="กำลังโหลดข้อมูลหน้าโปรไฟล์..." />
+        <AppLoading :visible="isSavingProfileImage || isSavingProfileCover" fullscreen text="กำลังอัปโหลดรูป..." />
+        <AppLoading :visible="isSavingBio" fullscreen text="กำลังบันทึก..." />
         <main class="max-w-5xl mx-auto px-0 md:px-4 pt-0 md:pt-4 pb-20">
             <!-- Profile Header Card -->
             <div
@@ -83,7 +85,7 @@
                                     Followings </span>
 
                                 <span class="text-slate-500 font-bold text-sm">{{ followStore.followers?.length || 0
-                                    }} Followers</span>
+                                }} Followers</span>
                                 <Button variant="secondary" size="md" @click="openFollowers"
                                     class="!rounded-xl shadow-sm mx-2 flex items-center gap-2">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -206,76 +208,60 @@
                 <div :class="activeTab === 'Posts'
                     ? 'md:col-span-8'
                     : 'md:col-span-12'" class="space-y-6">
-                   
-                    <div v-if="showCreatePost"
-                        class="bg-white border border-slate-100 rounded-xl p-4 mb-6 flex gap-4 shadow-sm">
-                        <Avatar :src="authStore.user.avatar || 'https://i.pravatar.cc/150'" />
-                        <div class="flex-1">
-                            <input v-model="contentPost" type="text" placeholder="What's on your mind?"
-                                class="w-full bg-slate-50 border-none rounded-full px-4 py-2.5 text-sm font-medium hover:bg-slate-100 transition-colors focus:ring-0 cursor-pointer">
-
-                            <!-- Image Preview -->
-                            <div v-if="postImagePreview"
-                                class="relative mt-3 rounded-xl overflow-hidden border border-slate-200">
-                                <img :src="postImagePreview" class="w-full max-h-[420px] object-cover" />
-
-                                <!-- Remove Button -->
-                                <button @click="removeImage"
-                                    class="absolute top-2 right-2 bg-white/90 hover:bg-white text-slate-700 rounded-full p-1 shadow">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
-                            </div>
-
-                            <div class="flex items-center justify-between mt-3 px-2">
-                                <div class="flex items-center gap-4 text-slate-500">
-                                    <button class="flex items-center gap-1.5 hover:text-slate-900 transition-colors">
-
-                                        <label class="cursor-pointer text-xs font-bold flex items-center gap-1.5">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                                stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                                <path stroke-linecap="round" stroke-linejoin="round"
-                                                    d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25z" />
-                                            </svg>
-
-                                            <span>Media</span>
-
-                                            <input name="imagePost_url" id="imagePost_url" type="file" accept="image/*"
-                                                class="sr-only" @change="handleSelectImage" />
-                                        </label>
-
-                                    </button>
-
-                                    <!-- Remove Button -->
-                                    <!-- <button class="flex items-center gap-1.5 hover:text-slate-900 transition-colors">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                            stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z" />
-                                        </svg>
-                                        <span class="text-xs font-bold">Activity</span>
-                                    </button> -->
-                                </div>
-                                <Button @click="submitPost" class="!py-1.5 !px-5">Post</Button>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="min-h-[200px]">
-                        <div v-if="isLoadingProfile" class="flex justify-center items-center py-20">
-                            <svg class="animate-spin h-8 w-8 text-slate-500" xmlns="http://www.w3.org/2000/svg"
-                                fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                            </svg>
-                            <span class="ml-2 text-slate-500 font-medium">Loading posts...</span>
-                        </div>
-
-                        <div v-else>
+                        <div>
                             <div v-if="activeTab === 'Posts'">
+                                <div class="bg-white border border-slate-100 rounded-xl p-4 mb-6 flex gap-4 shadow-sm">
+                                    <Avatar :src="authStore.user.avatar || 'https://i.pravatar.cc/150'" />
+                                    <div class="flex-1">
+                                        <input v-model="contentPost" type="text" placeholder="What's on your mind?"
+                                            class="w-full bg-slate-50 border-none rounded-full px-4 py-2.5 text-sm font-medium hover:bg-slate-100 transition-colors focus:ring-0 cursor-pointer">
+
+                                        <!-- Image Preview -->
+                                        <div v-if="postImagePreview"
+                                            class="relative mt-3 rounded-xl overflow-hidden border border-slate-200">
+                                            <img :src="postImagePreview" class="w-full max-h-[420px] object-cover" />
+
+                                            <!-- Remove Button -->
+                                            <button @click="removeImage"
+                                                class="absolute top-2 right-2 bg-white/90 hover:bg-white text-slate-700 rounded-full p-1 shadow">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            </button>
+                                        </div>
+
+                                        <div class="flex items-center justify-between mt-3 px-2">
+                                            <div class="flex items-center gap-4 text-slate-500">
+                                                <button
+                                                    class="flex items-center gap-1.5 hover:text-slate-900 transition-colors">
+
+                                                    <label
+                                                        class="cursor-pointer text-xs font-bold flex items-center gap-1.5">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                            viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+                                                            class="w-5 h-5">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25z" />
+                                                        </svg>
+
+                                                        <span>Media</span>
+
+                                                        <input name="imagePost_url" id="imagePost_url" type="file"
+                                                            accept="image/*" class="sr-only"
+                                                            @change="handleSelectImage" />
+                                                    </label>
+
+                                                </button>
+
+
+                                            </div>
+                                            <Button @click="submitPost" class="!py-1.5 !px-5">Post</Button>
+                                        </div>
+                                    </div>
+                                </div>
                                 <!-- Post List -->
                                 <PostList v-for="post in profileUser?.posts" :key="post.id" :post="post" />
                                 <div v-if="!profileUser?.posts?.length"
@@ -320,8 +306,11 @@
             </div>
         </main>
 
+
+
         <!-- Image Preview Modal -->
         <Teleport to="body">
+
             <div v-if="isProfileEditing || isCoverEditing"
                 class="fixed inset-0 z-[100] flex items-center justify-center p-4">
                 <!-- Backdrop -->
@@ -493,6 +482,7 @@ import NavBar from '~/components/layout/NavBar.vue'
 import Avatar from '~/components/ui/Avatar.vue'
 import Button from '~/components/ui/Button.vue'
 import PostList from './PostList.vue'
+import AppLoading from '~/components/ui/AppLoading.vue'
 
 /**
  * =========================================================
@@ -715,7 +705,8 @@ const pendingCoverImageFile = ref<File | null>(null)
 // modal preview
 const isCoverEditing = ref(false)
 const isProfileEditing = ref(false)
-
+const isSavingProfileImage = ref(false)
+const isSavingProfileCover = ref(false)
 /**
  * =========================================================
  * State: Bio Edit
@@ -806,6 +797,7 @@ const saveCover = async () => {
     if (!pendingCoverImage.value) return
 
     try {
+        isSavingProfileCover.value = true
         const formData = new FormData()
         formData.append('cover_photo', pendingCoverImageFile.value || '')
 
@@ -820,12 +812,16 @@ const saveCover = async () => {
             }
         )
 
-        coverImage.value = response.data.user.cover_photo
+        const newCover = response.data.user.cover_photo
 
         authStore.setUser({
             ...authStore.user,
-            cover_photo: response.data.user.photo_cover
+            cover_photo: newCover
         })
+
+        if (profileUser.value) {
+            profileUser.value.cover_photo_url = newCover
+        }
 
         pendingCoverImageFile.value = null
         pendingCoverImage.value = undefined
@@ -835,11 +831,15 @@ const saveCover = async () => {
             message: response.data.msg,
             type: 'success',
         })
+
+        isSavingProfileCover.value = false
     } catch (error) {
         toastStore.add({
             message: 'Profile upload failed',
             type: 'error',
         })
+    } finally {
+        isSavingProfileCover.value = false
     }
 }
 
@@ -874,6 +874,7 @@ const saveProfile = async () => {
     if (!pendingProfileFile.value) return
 
     try {
+        isSavingProfileImage.value = true
         const formData = new FormData()
         formData.append('avatar', pendingProfileFile.value)
 
@@ -888,12 +889,18 @@ const saveProfile = async () => {
             }
         )
 
-        profileImage.value = response.data.user.avatar
+        const newAvatar = response.data.user.avatar
 
+        // ✅ update auth store
         authStore.setUser({
             ...authStore.user,
-            avatar: response.data.user.avatar
+            avatar: newAvatar,
         })
+
+        // ✅ update profile page ทันที
+        if (profileUser.value) {
+            profileUser.value.avatar_image = newAvatar
+        }
 
         pendingProfileFile.value = null
         pendingProfileImage.value = undefined
@@ -908,6 +915,8 @@ const saveProfile = async () => {
             message: 'Profile upload failed',
             type: 'error',
         })
+    } finally {
+        isSavingProfileImage.value = false
     }
 }
 

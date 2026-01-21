@@ -8,6 +8,7 @@ import axios from 'axios'
 import { BASE_URL, headersConfig } from '~/config/apiConfig'
 import { useToastStore } from '~/stores/useToastStore'
 import { useNotificationStore } from '~/stores/useNotificationStore'
+import AppLoading from '../ui/AppLoading.vue'
 
 // ================================
 // Dependencies
@@ -141,6 +142,7 @@ onMounted(async () => {
 
 <template>
   <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
+  <AppLoading  :visible="isLoggingOut" fullscreen text="กำลังออกจากระบบ..." />
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
       <!-- Logo -->
       <NuxtLink to="/" class="flex items-center gap-2">
@@ -253,7 +255,7 @@ onMounted(async () => {
           <div v-if="authStore.access_token" class="p-2 space-y-1">
 
 
-            <a href="#" class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 transition-colors group">
+            <!-- <a href="#" class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 transition-colors group">
               <div
                 class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 group-hover:bg-slate-200 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
@@ -271,7 +273,9 @@ onMounted(async () => {
                   d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
                   clip-rule="evenodd" />
               </svg>
-            </a>
+            </a> -->
+            
+             <!-- Reset Password -->
             <button class="w-full flex items-center gap-3 p-3 rounded-lg
          hover:bg-slate-50 transition-colors group text-left">
 
